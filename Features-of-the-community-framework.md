@@ -26,7 +26,7 @@ This allows you to add recipes to a workbench which are unlocked when a set faci
 ### 2.1. How to get it to work for your mod
 1. Add the following comp to the workbench.
 ````
-<li Class="WBU.CompProperties_UnlocksRecipe">
+<li Class="CF.CompProperties_UnlocksRecipe">
    <targetFacility>ToolCabinet</targetFacility>
    <recipes>
       <li>ExtractMetalFromSlag</li>
