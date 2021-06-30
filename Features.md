@@ -24,7 +24,7 @@ To get it to work, follow these steps:
 ## 2. Linkable facilities unlock new recipes for a workbench
 This allows you to add recipes to a workbench which are unlocked when a set facility is connected. The recipes are also removed when the facility is.
 ### 2.1. How to get it to work for your mod
-1. Add the following comp to the workbench.
+1. Add the following comp to the workbench. The workbench also requires the `CompProperties_AffectedByFacilities` comp.
 ````
 <li Class="CF.CompProperties_UnlocksRecipe">
    <targetFacility>ToolCabinet</targetFacility>
