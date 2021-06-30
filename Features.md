@@ -1,7 +1,7 @@
 Below is a list of features that the community framework currently has. 
 
 ## 1. Make any type of pawn craftable
-This allows you to make any kind of pawn craftable. Works for both humans and animals.
+This allows you to make any kind of pawn craftable. This means that you can have a new recipe which when completed spawns a new pawn. Works for both humans and animals. 
 ### 1.1. How to get it to work for your mod
 `CompProperties_Hatcher` has been patched to allow any type of pawn to be crafted and spawned through this system.
 To get it to work, follow these steps:
