@@ -32,7 +32,7 @@ This allows you to add recipes to a workbench which are unlocked when a set faci
       <minQuality>Good</minQuality>
    </li>
    <li>
-      <targetFacility>MultiAnalyzer</targetFacility>
+      <targetFacility>ToolCabinet</targetFacility>
    </li>
    <recipes>
       <li>ExtractMetalFromSlag</li>
