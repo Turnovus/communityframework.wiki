@@ -59,10 +59,43 @@ This adds a button to explosives that allows you to manually trigger them.
 ## 3.1. How to get it to work for your mod
 1. Add the following comp to your explosive. Make sure it also has the `CompProperties_Explosive` comp.
 ````
-   <li Class="CF.CompProperties_RemoteTrigger">
-      <texPath>UI/Commands/trigger</texPath>		
-   </li>
+<li Class="CF.CompProperties_RemoteTrigger">
+   <texPath>UI/Commands/trigger</texPath>		
+</li>
 ````
 
 ## 3.2. Options
 1. `<texPath>` the texture path to the icon that the gizmo will show.
+
+# 4. Ignore need for PawnKinds
+_Author: PrincessOfEvil
+
+This lets you ignore certain needs for a pawn.
+
+## 4.1. How to get it to work for your mod
+1. Add a defmodextension to your selected pawnkind. Add the following code:
+````
+<modExtensions>
+   <li Class="CF.IgnoreNeed">
+      <needs>
+         <li>Hunger</li>
+      </needs>
+   </li>
+</modExtensions>
+````
+
+## 4.2. Options
+1. `<needs>` this is a list of NeedDefs to ignore.
+
+# 5. Ignore path cost
+_Author: PrincessOfEvil
+
+This lets pawns ignore the move speed of a tile when they have this hediff.
+
+## 5.1. How to get it to work for your mod
+1. Add the following comp to your HediffDef:
+````
+<li>
+   <compClass>CF.HediffComp_IgnoresPathCost</compClass>
+</li>
+````
