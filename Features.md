@@ -99,3 +99,85 @@ This lets pawns ignore the move speed of a tile when they have this hediff.
    <compClass>CF.HediffComp_IgnorePathCost</compClass>
 </li>
 ````
+
+# 6. HealPermanentWoundsConfigurable Hediff Comp
+_Author: Turnovus_
+
+A far more configurable version of the HealPermanentWounds comp used by Luciferium. It has a number of additional features such as a custom interval, a whitelist/blacklist, optional side-effects, and the ability to restore missing parts.
+
+## 6.1. How to get it to work for your mod
+Add HediffCompProperties_HealPermanentWoundsConfigurable to your Hediff's comps.
+This is an example of what your comps might look like:
+````
+<li Class="CF.HediffCompProperties_HealPermanentWoundsConfigurable">
+    <!--Below is a list of side effects. See section 6.3 for more information.-->
+    <regenHediffs>
+	<li Class="CF.RegenSideEffect">
+            <!--Any Hediff can be used, even custom ones-->
+	    <hediffDef>PartialRegeneration</hediffDef>
+	    <severity>0.95~0.95</severity>
+	    <useInjurySeverityMult>true</useInjurySeverityMult>
+	</li>
+	<li Class="CF.RegenSideEffect">
+	    <hediffDef>Carcinoma</hediffDef>
+	    <percentChance>0.05</percentChance>
+	    <severity>0.05~0.35</severity>
+	</li>
+    </regenHediffs>
+    <!--It is recommended to blacklist all chronic side-effects-->
+    <blacklist>
+	<li>Carcinoma</li>
+    </blacklist>
+    <regenInterval>1~2</regenInterval>
+    <!--A tenth of a day-->
+    <regenIntervalTicks>6000</regenIntervalTicks>
+    <!--The following fields contain their default values.
+    Removing them would not cause the comp to function differently.
+    They are here for demonstration.-->
+    <injuryRegenListMode>None</injuryRegenListMode>
+    <usesBeforeExhaustion>-1</usesBeforeExhaustion>
+    <canHealDestroyed>false</canHealDestroyed>
+</li>
+````
+## 6.2. Options
+`<blacklist>` or `<whitelist>` - A list of `HediffDef`s that will be excluded or included respectively. If a whitelist is in use, all non-whitelisted `HediffDef`s will be ignored. It is not intended to use both a whitelist and a blacklist. If neither list is used, all chronic Hediffs will be accepted unless another field prevents it.
+
+`<regenHediffs>` - A list of side-effects to be applied randomly to restored parts. See section 6.3 for information on defining side-effects.
+
+`<canHealDestroyed>` - A boolean value. If true, the "missing part" Hediff will be considered curable, meaning that your Hediff will allow severed limbs to be regenerated.
+
+`<injuryRegenListMode>` - Whether all Hediffs with the `Hediff_Injury` class should be treated as whitelisted, blacklisted, or normal. This allows you to account for all injuries, including those added by other mods, as long as they are inheretid from `Hediff_Injury`. It is still possible to define a manual whitelist or blacklist if an auto-list is in use. This means you can, for example, whitelist all injuries except for a specific few that have been blacklisted. Acceptable values are `Whitelist`, `Blacklist`, and `None`.
+
+`<regenInterval>` and `<regenIntervalTicks>` - Used to define how long it should take for regeneration attempts to occur. `regenIntervalTicks` represents a period of time in ticks, which is then multiplied by a random value within the range of `regenInterval` So if you wanted to, for example, regenerate once every 1-5 days, you would set `regenIntervalTicks` to one day (60000 ticks), and then set `regenInterval` to `1~5`.
+
+`<usesBeforeExhaustion>` - The number of times that regeneration will be attempted. Regeneration will only be attempted if the number of remaining uses is not equal to 0. Setting this value to -1 will give it infinite uses.
+
+`<removeParentOnExhaustion>` - A boolean value. If true, the comp's parent Hediff will be removed from its pawn if the remaining number of uses is 0.
+
+## 6.3. Adding Side-Effects
+Here is an example of what a side-effect might look like inside of your HediffComp:
+````
+<regenHediffs>
+    <li Class="CF.RegenSideEffect">
+        <hediffDef>Carcinoma</hediffDef>
+        <percentChance>0.05</percentChance>
+        <severity>0.05~0.35</severity>
+        <useInjurySeverityMult>false</useInjurySeverityMult>
+        <isGlobalHediff>false</isGlobalHediff>
+    </li>
+</regenHediffs>
+````
+First of all, each list item (li) needs the `CF.RegenSideEffect` class.
+
+Next, the following options exist to customize side-effects:
+
+`<hediffDef>` - The Def of the Hediff that will be applied. This field is required.
+
+`<percentChance>` - Percent chance, represented as a decimal, that this side-effect will be applied upon successful regeneration. Setting this value to `1.0` will always apply the side-effect.
+
+`<severity>` - A float range, the applied Hediff's severity will be set to a random value within this range.
+
+`<useInjurySeverityMult>` - A boolean value. If true, the applied Hediff's severity will be affected by the severity of the cured Hediff. If it is a normal Hediff, the severity will be multiplied directly. If it is an injury, the severity will be multiplied by damage over the part's health. If it is a missing part, no multiplier is applied.
+
+`<isGlobalHediff>` - A boolean value. If true, the effect will be applied to the whole body instead of the regenerated part.
+
