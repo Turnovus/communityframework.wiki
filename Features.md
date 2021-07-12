@@ -96,6 +96,6 @@ This lets pawns ignore the move speed of a tile when they have this hediff.
 1. Add the following comp to your HediffDef:
 ````
 <li>
-   <compClass>CF.HediffComp_IgnoresPathCost</compClass>
+   <compClass>CF.HediffComp_IgnorePathCost</compClass>
 </li>
 ````
