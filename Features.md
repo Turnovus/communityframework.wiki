@@ -158,7 +158,7 @@ This is an example of what your comps might look like:
 Here is an example of what a side-effect might look like inside of your HediffComp:
 ````
 <regenHediffs>
-    <li Class="CF.RegenSideEffect">
+    <li>
         <hediffDef>Carcinoma</hediffDef>
         <percentChance>0.05</percentChance>
         <severity>0.05~0.35</severity>
