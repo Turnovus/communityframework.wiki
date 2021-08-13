@@ -174,6 +174,7 @@ Next, the following options exist to customize side-effects:
 `<isGlobalHediff>` - A boolean value. If true, the effect will be applied to the whole body instead of the regenerated part.
 
 ## 2.5. Safely Remove Hediffs During HealthTick
+_Author: Turnovus_
 
 Generally, having hediffs that cure other hediffs can be a bit of a mixed bag. You can't call the `RemoveHediff` function on a Pawn that is having its hediffs checked, because that would result in an error caused by a collection being modified while it is being enumerated. In many cases, it would be possible to simply set the severity of the cured hediff to 0. However, not all hediffs are created equally, and some of them do not factor in severity when determining if they should be removed when it is safe to do so. This is where `HediffComp_ShouldRemove` comes in.
 
@@ -213,3 +214,44 @@ This lets you ignore certain needs for a pawn.
 ### 3.1.2. Options
 1. `<needs>` this is a list of NeedDefs to ignore.
 
+## 3.2. Assign Specific Diseases to Be Caused Randomly by Trait Degrees.
+_Author: Turnovus_
+
+Vanilla RimWorld has a trait called "Sickly", which causes the pawn with the trait to contract random diseases at random times. To facilitate this, the vanilla trait degree datas have a field that allows modders to set the "mean time before" a random disease occurs. However, there is no system in vanilla to specify which diseases are applied, as they are always based on the pawn's current biome. Community Framework provides an alternative to this system in the form of a `DefModExtension` called `TraitRandomDiseasePool`, which allows for pools of disease-causing events to be defined, each with their own random selection weight.
+
+### 3.2.1. How to get it to work for your mod
+Simply add `TraitRandomDiseasePool` to your `modExtensions`, and configure it. Below is an exhaustive example of the features provided:
+```xml
+<modExtensions>
+	<li Class="CF.TraitRandomDiseasePool">
+		<pools>
+			<li>
+				<mtbDiseaseDays>2</mtbDiseaseDays>
+				<degree>0</degree>
+				<diseases>
+					<li>
+						<key>Disease_Flu</key>
+						<value>3</value>
+					</li>
+                                        <!-- The following two are references to custom-made disease-causing incidents -->
+					<li>
+						<key>Disease_Breakdown</key>
+						<value>1</value>
+					</li>
+					<li>
+						<key>Disease_Poison</key>
+						<value>2</value>
+					</li>
+				</diseases>
+			</li>
+		</pools>
+	</li>
+</modExtensions>
+```
+
+### 3.2.2. Options
+`mtbDiseaseDays` - The "mean time before" each disease occurs, in days.
+
+`degree` - The exact trait degree required for diseases to occur. This value defaults to 0, so it's recommended to leave it undefined for singular traits.
+
+`diseases` - A dictionary, represents the pool of diseases that can be caused. The keys should be `IncidentDef`s that use the `IncidentWorker_Disease` class, and the keys should be the rate at which they occur compared to other diseases in the pool.
