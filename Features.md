@@ -267,6 +267,7 @@ Below is an exhaustive example of the comp in use:
   <!-- Only offset the quality 20% of the time. -->
   <percentChance>0.2</percentChance>
 </li>
+```
 
 # 4. DefModExtensions
 
