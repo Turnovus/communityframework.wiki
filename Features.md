@@ -26,15 +26,7 @@ To get it to work, follow these steps:
 
 2. `<hatcherPawn>` this is the PawnKindDef that will be spawned. Input its defName here. 
 
-## 1.2. DefModExtensions for Pawns
-
-Extensions have been added to the `Pawn` class to allow `DefModExtensions` within the `Pawn`'s `ThingDef` to be directly referenced with the `HasModExtension<T>` and `GetModExtension<T>` methods.
-
-### 1.2.1. How to get it to work for your mod
-Simply call the above methods as you would when using them directly on a `Def`. For example:
-`IgnoreNeed ignore = ___pawn.GetModExtension<IgnoreNeed>();`
-
-# 2. Comps
+# 2. ThingComps
 
 ## 2.1. Linkable facilities unlock new recipes for a workbench
 _Author: ISOREX_
@@ -79,12 +71,14 @@ This adds a button to explosives that allows you to manually trigger them.
 ### 2.2.2. Options
 1. `<texPath>` the texture path to the icon that the gizmo will show.
 
-## 2.3. Ignore path cost
+# 3. HediffComps
+
+## 3.1. Ignore path cost
 _Author: PrincessOfEvil_
 
 This lets pawns ignore the move speed of a tile when they have this hediff.
 
-### 2.3.1. How to get it to work for your mod
+### 3.1.1. How to get it to work for your mod
 1. Add the following comp to your HediffDef:
 ````
 <li>
@@ -92,12 +86,12 @@ This lets pawns ignore the move speed of a tile when they have this hediff.
 </li>
 ````
 
-## 2.4. HealPermanentWoundsConfigurable Hediff Comp
+## 3.2. HealPermanentWoundsConfigurable Hediff Comp
 _Author: Turnovus_
 
 A far more configurable version of the HealPermanentWounds comp used by Luciferium. It has a number of additional features such as a custom interval, a whitelist/blacklist, optional side-effects, and the ability to restore missing parts.
 
-### 2.4.1. How to get it to work for your mod
+### 3.2.1. How to get it to work for your mod
 Add HediffCompProperties_HealPermanentWoundsConfigurable to your Hediff's comps.
 This is an example of what your comps might look like:
 ````
@@ -131,7 +125,7 @@ This is an example of what your comps might look like:
     <canHealDestroyed>false</canHealDestroyed>
 </li>
 ````
-### 2.4.2. Options
+### 3.2.2. Options
 `<blacklist>` or `<whitelist>` - A list of `HediffDef`s that will be excluded or included respectively. If a whitelist is in use, all non-whitelisted `HediffDef`s will be ignored. It is not intended to use both a whitelist and a blacklist. If neither list is used, all chronic Hediffs will be accepted unless another field prevents it.
 
 `<regenHediffs>` - A list of side-effects to be applied randomly to restored parts. See section 6.3 for information on defining side-effects.
@@ -146,7 +140,7 @@ This is an example of what your comps might look like:
 
 `<removeParentOnExhaustion>` - A boolean value. If true, the comp's parent Hediff will be removed from its pawn if the remaining number of uses is 0.
 
-### 2.4.3. Adding Side-Effects
+### 3.2.3. Adding Side-Effects
 Here is an example of what a side-effect might look like inside of your HediffComp:
 ````
 <regenHediffs>
@@ -173,12 +167,12 @@ Next, the following options exist to customize side-effects:
 
 `<isGlobalHediff>` - A boolean value. If true, the effect will be applied to the whole body instead of the regenerated part.
 
-## 2.5. Safely Remove Hediffs During HealthTick
+## 3.3. Safely Remove Hediffs During HealthTick
 _Author: Turnovus_
 
 Generally, having hediffs that cure other hediffs can be a bit of a mixed bag. You can't call the `RemoveHediff` function on a Pawn that is having its hediffs checked, because that would result in an error caused by a collection being modified while it is being enumerated. In many cases, it would be possible to simply set the severity of the cured hediff to 0. However, not all hediffs are created equally, and some of them do not factor in severity when determining if they should be removed when it is safe to do so. This is where `HediffComp_ShouldRemove` comes in.
 
-### 2.5.1. How to get it to work for your mod
+### 3.3.1. How to get it to work for your mod
 Simply add a new instance of `HediffComp_ShouldRemove` to the hediff's comp list. Like so:
 ```c#
 if (hediff is HediffWithComps withComps)
@@ -187,19 +181,101 @@ if (hediff is HediffWithComps withComps)
 }
 ```
 
-### 2.5.2. Limitations
+### 3.3.2. Limitations
 First of all, being a comp, this solution will only work on hediffs derived from `HediffWithComps`.
 
 Second, some hediff classes specifically override the `ShouldRemove` method, which is responsible for checking if a hediff should be removed for any number of reasons. To be exact, classes like those used for missing or added parts will never specify that they should be removed, even if their comps say otherwise. The class for missing parts (`Hediff_MissingPart`) has been specifically patched by Community Framework to support `HediffComp_ShouldRemove`. However, any other hediff classes that exhibit this behavior must still be patched.
 
-# 3. DefModExtensions
+## 3.4. Make Hediffs React to Other Hediffs Being Added
+_Author: Turnovus_
 
-## 3.1 Ignore need for PawnKinds
+`HediffComp_OnHediffAdded` is a base `HediffComp` that can be used to create other `HediffComp`s that execute code whenever a sibling `Hediff` is added.
+
+### 3.4.1. How to get it to work for your mod
+Any `HediffComp` that derives from this class will have the `OnHediffAdded` method, which is called whenever a sibling `Hediff` is added to the parent `Pawn`. All that is left is to override this method. For example:
+```cs
+class MyHediffComp : HediffComp_OnHediffAdded
+{
+    public override void OnHediffAdded(ref hediff)
+    {
+        Log.Message(Pawn.Label + " has contracted " + hediff.Label);
+    }
+}
+```
+
+### 3.4.2. Notes
+The `hediff` parameter is passed as a reference, meaning you will need to use the `ref` keyword when overriding the method. This also means you can modify the `Hediff` that was just added; for example, you could create a `Hediff` that offsets the severity of other `Hediff`s. See section 3.5. for an example.
+
+## 3.5. Create a Hediff that Adjusts the Duration or Severity of a Newly Added Hediff
+_Author: Turnovus_
+
+`HediffComp_MultiplyOtherHediffDuration` and `HediffComp_MultiplyOtherHediffSeverity` can adjust the duration and severity of newly added `Hediff`s respectively. An example of why you would want to use this: Adding an implant that makes diseases shorter, or add a debuff that makes the pawn more susceptible to other debuffs.
+
+### 3.5.1. Getting it to work for your mod
+Both `HediffComp_MultiplyOtherHediffDuration` and `HediffComp_MultiplyOtherHediffSeverity` use `HediffCompProperties_MultiplyOtherHediff` for their properties. Because of this, it is important to set the `compClass` when writing out the comp in XML.
+
+Note: Because some `Hediff`s handle duration differently, it's important to note that "duration" in this context refers to `HediffComp_Disappears.ticksToDisappear`. As such, only `Hediff`s with this comp can be affected by `HediffComp_MultiplyOtherHediffDuration`.
+
+Below is an example of setting up the comps:
+```xml
+<comps>
+  <!-- Both comps use the same properties class. Remember to set compClass! -->
+  <!-- This first comp will halve the duration of brain shock. -->
+  <li Class="CF.HediffCompProperties_MultiplyOtherHediff">
+    <compClass>CF.HediffComp_MultiplyOtherHediffDuration</compClass>
+    <affectedHediffs>
+      <!-- You can put any Hediffs here, as long as they use HediffComp_Disappears -->
+      <li>BrainShock</li>
+    </affectedHediffs>
+    <!-- Setting this value to something higher than 1 will make the duration longer. -->
+    <multiplier>0.5</multiplier>
+  </li>
+  <!-- This next comp will cause hypothermia to progress more quickly. -->
+  <li Class="CF.HediffCompProperties_MultiplyOtherHediff>
+    <compClass>CF.HediffComp_MultiplyOtherHediffSeverity</compClass>
+    <affectedHediffs>
+      <!-- Remember that not all Hediffs actually use severity! -->
+      <li>Hypothermia</li>
+    </affectedHediffs>
+    <multiplier>2.0</multiplier>
+  </li>
+</comps>
+```
+
+## 3.6. Create a Hediff That Offsets Quality of Created Items
+_Author: Turnovus_
+
+`HediffComp_CraftedQualityOffset` allows `Hediff`s to randomly offset the quality of items created by the affected pawn. It also supports multiple stages, allowing for different degrees of quality offset depending on severity.
+
+### 3.6.1. Getting it to work for your mod
+
+Below is an exhaustive example of the comp in use:
+```xml
+<li Class="CF.HediffCompProperties_CraftedQualityOffset>
+  <stages>
+    <!-- At 50% severity, increase quality by one level. -->
+    <li>
+      <minSeverity>0.5</minSeverity>
+      <offset>1</offset>
+    </li>
+    <!-- At 100% severity, increase quality by two levels. -->
+    <li>
+      <minSeverity>1.0</minSeverity>
+      <offset>2</offset>
+    <li>
+  </stages>
+  <!-- Only offset the quality 20% of the time. -->
+  <percentChance>0.2</percentChance>
+</li>
+
+# 4. DefModExtensions
+
+## 4.1 Ignore need for PawnKinds
 _Author: PrincessOfEvil_
 
 This lets you ignore certain needs for a pawn.
 
-### 3.1.1. How to get it to work for your mod
+### 4.1.1. How to get it to work for your mod
 1. Add a defmodextension to your selected pawnkind. Add the following code:
 ````
 <modExtensions>
@@ -211,15 +287,15 @@ This lets you ignore certain needs for a pawn.
 </modExtensions>
 ````
 
-### 3.1.2. Options
+### 4.1.2. Options
 1. `<needs>` this is a list of NeedDefs to ignore.
 
-## 3.2. Assign Specific Diseases to Be Caused Randomly by Trait Degrees.
+## 4.2. Assign Specific Diseases to Be Caused Randomly by Trait Degrees.
 _Author: Turnovus_
 
 Vanilla RimWorld has a trait called "Sickly", which causes the pawn with the trait to contract random diseases at random times. To facilitate this, the vanilla trait degree datas have a field that allows modders to set the "mean time before" a random disease occurs. However, there is no system in vanilla to specify which diseases are applied, as they are always based on the pawn's current biome. Community Framework provides an alternative to this system in the form of a `DefModExtension` called `TraitRandomDiseasePool`, which allows for pools of disease-causing events to be defined, each with their own random selection weight.
 
-### 3.2.1. How to get it to work for your mod
+### 4.2.1. How to get it to work for your mod
 Simply add `TraitRandomDiseasePool` to your `modExtensions`, and configure it. Below is an exhaustive example of the features provided:
 ```xml
 <modExtensions>
@@ -249,7 +325,7 @@ Simply add `TraitRandomDiseasePool` to your `modExtensions`, and configure it. B
 </modExtensions>
 ```
 
-### 3.2.2. Options
+### 4.2.2. Options
 `mtbDiseaseDays` - The "mean time before" each disease occurs, in days.
 
 `degree` - The exact trait degree required for diseases to occur. This value defaults to 0, so it's recommended to leave it undefined for singular traits.
