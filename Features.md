@@ -242,6 +242,13 @@ Below is an example of setting up the comps:
 </comps>
 ```
 
+### 3.5.2. Options
+Options for both `HediffComp_MultiplyOtherHediffDuration` and `HediffComp_MultiplyOtherHediffSeverity` can both be found in `HediffCompProperties_MultiplyOtherHediff`
+
+`<affectedHediffs> - A list of `HediffDef`s. If a sibling `Hediff` is added with one of these `Def`s, then it will have either its duration or severity multiplied by `multiplier`. Please note that if the added hediff's def is in `affectedHediffs`, but is not affected by severity or duration, then the comp will silently fail.
+
+`<multiplier>` - The value that affected `Hediff`s will have their duration or severity multiplied by
+
 ## 3.6. Create a Hediff That Offsets Quality of Created Items
 _Author: Turnovus_
 
