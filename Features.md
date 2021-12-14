@@ -37,13 +37,17 @@ This allows you to add recipes to a workbench which are unlocked when a set faci
 1. Add the following comp to the workbench. The workbench also requires the `CompProperties_AffectedByFacilities` comp.
 ````
 <li Class="CF.CompProperties_UnlocksRecipe">
-   <li>
-      <targetFacility>TestCabinet</targetFacility>
-      <minQuality>Good</minQuality>
-   </li>
-   <li>
-      <targetFacility>ToolCabinet</targetFacility>
-   </li>
+   <linkableFacilities>
+      <!-- With quality requirement -->
+      <li>
+         <targetFacility>TestCabinet</targetFacility>
+         <minQuality>Good</minQuality>
+      </li>
+      <!-- Or without quality requirement -->
+      <li>
+         <targetFacility>ToolCabinet</targetFacility>
+      </li>
+   </linkableFacilities>
    <recipes>
       <li>ExtractMetalFromSlag</li>
    </recipes>
