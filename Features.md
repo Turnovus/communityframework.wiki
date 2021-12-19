@@ -102,13 +102,13 @@ This is an example of what your comps might look like:
 <li Class="CF.HediffCompProperties_HealPermanentWoundsConfigurable">
     <!--Below is a list of side effects. See section 6.3 for more information.-->
     <regenHediffs>
-	<li Class="CF.RegenSideEffect">
+	<li>
             <!--Any Hediff can be used, even custom ones-->
 	    <hediffDef>PartialRegeneration</hediffDef>
 	    <severity>0.95~0.95</severity>
 	    <useInjurySeverityMult>true</useInjurySeverityMult>
 	</li>
-	<li Class="CF.RegenSideEffect">
+	<li>
 	    <hediffDef>Carcinoma</hediffDef>
 	    <percentChance>0.05</percentChance>
 	    <severity>0.05~0.35</severity>
