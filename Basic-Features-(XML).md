@@ -11,7 +11,7 @@ This allows you to make any kind of pawn craftable. This means that you can have
 `CompProperties_Hatcher` has been patched to allow any type of pawn to be crafted and spawned through this system.
 To get it to work, follow these steps:
 1. Create a new item, and add the following comp to it.
-````
+````xml
 <comp>
    <li Class="CompProperties_Hatcher">
       <hatcherDaystoHatch>0.5</hatcherDaystoHatch>
@@ -35,7 +35,7 @@ This allows you to add recipes to a workbench which are unlocked when a set faci
 
 ### 2.1.1. How to get it to work for your mod
 1. Add the following comp to the workbench. The workbench also requires the `CompProperties_AffectedByFacilities` comp.
-````
+````xml
 <li Class="CF.CompProperties_UnlocksRecipe">
    <linkableFacilities>
       <!-- With quality requirement -->
@@ -66,7 +66,7 @@ This adds a button to explosives that allows you to manually trigger them.
 
 ### 2.2.1. How to get it to work for your mod
 1. Add the following comp to your explosive. Make sure it also has the `CompProperties_Explosive` comp.
-````
+````xml
 <li Class="CF.CompProperties_RemoteTrigger">
    <texPath>UI/Commands/trigger</texPath>		
 </li>
@@ -84,7 +84,7 @@ This lets pawns ignore the move speed of a tile when they have this hediff.
 
 ### 3.1.1. How to get it to work for your mod
 1. Add the following comp to your HediffDef:
-````
+````xml
 <li>
    <compClass>CF.HediffComp_IgnorePathCost</compClass>
 </li>
@@ -98,7 +98,7 @@ A far more configurable version of the HealPermanentWounds comp used by Luciferi
 ### 3.2.1. How to get it to work for your mod
 Add HediffCompProperties_HealPermanentWoundsConfigurable to your Hediff's comps.
 This is an example of what your comps might look like:
-````
+````xml
 <li Class="CF.HediffCompProperties_HealPermanentWoundsConfigurable">
     <!--Below is a list of side effects. See section 6.3 for more information.-->
     <regenHediffs>
@@ -146,7 +146,7 @@ This is an example of what your comps might look like:
 
 ### 3.2.3. Adding Side-Effects
 Here is an example of what a side-effect might look like inside of your HediffComp:
-````
+````xml
 <regenHediffs>
     <li>
         <hediffDef>Carcinoma</hediffDef>
@@ -171,24 +171,7 @@ Next, the following options exist to customize side-effects:
 
 `<isGlobalHediff>` - A boolean value. If true, the effect will be applied to the whole body instead of the regenerated part.
 
-## 3.3. Safely Remove Hediffs During HealthTick
-_Author: Turnovus_
-
-Generally, having hediffs that cure other hediffs can be a bit of a mixed bag. You can't call the `RemoveHediff` function on a Pawn that is having its hediffs checked, because that would result in an error caused by a collection being modified while it is being enumerated. In many cases, it would be possible to simply set the severity of the cured hediff to 0. However, not all hediffs are created equally, and some of them do not factor in severity when determining if they should be removed when it is safe to do so. This is where `HediffComp_ShouldRemove` comes in.
-
-### 3.3.1. How to get it to work for your mod
-Simply add a new instance of `HediffComp_ShouldRemove` to the hediff's comp list. Like so:
-```c#
-if (hediff is HediffWithComps withComps)
-{
-  withComps.comps.Add(new HediffComp_ShouldRemove());
-}
-```
-
-### 3.3.2. Limitations
-First of all, being a comp, this solution will only work on hediffs derived from `HediffWithComps`.
-
-Second, some hediff classes specifically override the `ShouldRemove` method, which is responsible for checking if a hediff should be removed for any number of reasons. To be exact, classes like those used for missing or added parts will never specify that they should be removed, even if their comps say otherwise. The class for missing parts (`Hediff_MissingPart`) has been specifically patched by Community Framework to support `HediffComp_ShouldRemove`. However, any other hediff classes that exhibit this behavior must still be patched.
+## 3.3. Empty
 
 ## 3.4. Make Hediffs React to Other Hediffs Being Added
 _Author: Turnovus_
@@ -235,7 +218,7 @@ Below is an example of setting up the comps:
     <multiplier>0.5</multiplier>
   </li>
   <!-- This next comp will cause hypothermia to progress more quickly. -->
-  <li Class="CF.HediffCompProperties_MultiplyOtherHediff>
+  <li Class="CF.HediffCompProperties_MultiplyOtherHediff">
     <compClass>CF.HediffComp_MultiplyOtherHediffSeverity</compClass>
     <affectedHediffs>
       <!-- Remember that not all Hediffs actually use severity! -->
@@ -262,7 +245,7 @@ _Author: Turnovus_
 
 Below is an exhaustive example of the comp in use:
 ```xml
-<li Class="CF.HediffCompProperties_CraftedQualityOffset>
+<li Class="CF.HediffCompProperties_CraftedQualityOffset">
   <stages>
     <!-- At 50% severity, increase quality by one level. -->
     <li>
@@ -289,7 +272,7 @@ This lets you ignore certain needs for a pawn.
 
 ### 4.1.1. How to get it to work for your mod
 1. Add a defmodextension to your selected pawnkind. Add the following code:
-````
+````xml
 <modExtensions>
    <li Class="CF.IgnoreNeed">
       <needs>
@@ -311,29 +294,29 @@ Vanilla RimWorld has a trait called "Sickly", which causes the pawn with the tra
 Simply add `TraitRandomDiseasePool` to your `modExtensions`, and configure it. Below is an exhaustive example of the features provided:
 ```xml
 <modExtensions>
-	<li Class="CF.TraitRandomDiseasePool">
-		<pools>
-			<li>
-				<mtbDiseaseDays>2</mtbDiseaseDays>
-				<degree>0</degree>
-				<diseases>
-					<li>
-						<key>Disease_Flu</key>
-						<value>3</value>
-					</li>
-                                        <!-- The following two are references to custom-made disease-causing incidents -->
-					<li>
-						<key>Disease_Breakdown</key>
-						<value>1</value>
-					</li>
-					<li>
-						<key>Disease_Poison</key>
-						<value>2</value>
-					</li>
-				</diseases>
-			</li>
-		</pools>
-	</li>
+  <li Class="CF.TraitRandomDiseasePool">
+    <pools>
+      <li>
+        <mtbDiseaseDays>2</mtbDiseaseDays>
+        <degree>0</degree>
+        <diseases>
+          <li>
+            <key>Disease_Flu</key>
+            <value>3</value>
+          </li>
+          <!-- The following two are references to custom-made disease-causing incidents -->
+          <li>
+            <key>Disease_Breakdown</key>
+            <value>1</value>
+          </li>
+          <li>
+            <key>Disease_Poison</key>
+            <value>2</value>
+          </li>
+        </diseases>
+      </li>
+    </pools>
+  </li>
 </modExtensions>
 ```
 
