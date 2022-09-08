@@ -101,7 +101,7 @@ _Author: Turnovus_
 
 `HediffComp_OnHediffAdded` is a base `HediffComp` that can be used to create other `HediffComp`s that execute code whenever a sibling `Hediff` is added.
 
-### 2.7.1. How to get it to work for your mod
+#### 2.7.1.1. How to get it to work for your mod
 Any `HediffComp` that derives from this class will have the `OnHediffAdded` method, which is called whenever a sibling `Hediff` is added to the parent `Pawn`. All that is left is to override this method. For example:
 ```cs
 class MyHediffComp : HediffComp_OnHediffAdded
@@ -113,7 +113,7 @@ class MyHediffComp : HediffComp_OnHediffAdded
 }
 ```
 
-### 2.7.2. Notes
+#### 2.7.1.2. Notes
 The `hediff` parameter is passed as a reference, meaning you will need to use the `ref` keyword when overriding the method. This also means you can modify the `Hediff` that was just added; for example, you could create a `Hediff` that offsets the severity of other `Hediff`s. See section 3.5. for an example.
 
 # 3. Comps
