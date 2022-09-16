@@ -114,7 +114,7 @@ class MyHediffComp : HediffComp_OnHediffAdded
 ```
 
 #### 2.7.1.2. Notes
-The `hediff` parameter is passed as a reference, meaning you will need to use the `ref` keyword when overriding the method. This also means you can modify the `Hediff` that was just added; for example, you could create a `Hediff` that offsets the severity of other `Hediff`s. See section 3.5. for an example.
+The `hediff` parameter is passed as a reference, meaning you will need to use the `ref` keyword when overriding the method. This also means you can modify the `Hediff` that was just added; for example, you could create a `Hediff` that offsets the severity of other `Hediff`s. See [Basic Features, section 3.5.](https://github.com/ISOR3X/communityframework/wiki/Basic-Features-(XML)#35-create-a-hediff-that-adjusts-the-duration-or-severity-of-a-newly-added-hediff) for an example.
 
 # 3. Comps
 
