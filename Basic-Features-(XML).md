@@ -2,29 +2,7 @@ Below is a list of features that the community framework currently has.
 
 # 1. Changes to Existing Systems
 
-## 1.1 Make any type of pawn craftable
-_Author: ISOREX_
-
-This allows you to make any kind of pawn craftable. This means that you can have a new recipe that when completed spawns a new pawn. Works for both humans and animals. 
-
-### 1.1.1 How to get it to work for your mod
-`CompProperties_Hatcher` has been patched to allow any type of pawn to be crafted and spawned through this system.
-To get it to work, follow these steps:
-1. Create a new item, and add the following comp to it.
-````xml
-<comps>
-   <li Class="CompProperties_Hatcher">
-      <hatcherDaystoHatch>0.5</hatcherDaystoHatch>
-      <hatcherPawn>StrangerInBlack</hatcherPawn>
-   </li>
-</comps>
-````
-2. Create a recipe for the item at the table where you want your pawn to be crafted.
-
-### 1.1.2. Options
-1. `<hatcherDaystoHatch>` is how long it takes for your item to transform into a pawn. Set it to 0.0001 to be instant.
-
-2. `<hatcherPawn>` this is the PawnKindDef that will be spawned. Input its defName here. 
+This space intentionally left blank.
 
 # 2. ThingComps
 
@@ -506,6 +484,44 @@ Below is an exhaustive example, with default values:
 ### 4.5.2. Options
 
 `facilityRequiresFuel` - If this is enabled, and the parent building has a `CompRefuelable`, then the facility will not link to other buildings unless it is currently fueled.
+
+## 4.6 Make any type of pawn craftable using "eggs"
+_Author: ISOREX_
+
+This allows you to make any kind of pawn craftable. This means that you can have a new recipe that when completed spawns a new pawn. Works for both humans and animals. 
+
+### 4.6.1 How to get it to work for your mod
+`CompProperties_Hatcher` has been patched to allow any type of pawn to be crafted and spawned through this system.
+To get it to work, follow these steps:
+1. Create a new item, and add the following comp to it. This is the vanilla comp for eggs.
+````xml
+<comps>
+   <li Class="CompProperties_Hatcher">
+      <hatcherDaystoHatch>0.5</hatcherDaystoHatch>
+      <hatcherPawn>StrangerInBlack</hatcherPawn>
+   </li>
+</comps>
+````
+
+2. Next, you will need to add the following def extension to your item. This will tell the hatched pawn to be born into the player's faction.
+```xml
+<modExtensions>
+    <li Class="CF.HatcherExtension">
+        <hatcheeForcePlayerFaction>true</hatcheeForcePlayerFaction>
+    </li>
+</modExtensions>
+```
+
+3. Create a recipe for the item at the table where you want your pawn to be crafted.
+
+### 4.6.2. Options
+* `RimWorld.CompProperties_Hatcher`
+    1. `<hatcherDaystoHatch>` is how long it takes for your item to transform into a pawn. Set it to 0.0001 to be instant.
+
+    2. `<hatcherPawn>` this is the PawnKindDef that will be spawned. Input its defName here. 
+
+* `CF.HatcherExtension`
+    1. `<hatcheeForcePlayerFaction>` determines if the hatched pawn will be born into the player's faction.
 
 # 5. PlaceWorkers
 
