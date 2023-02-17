@@ -138,3 +138,88 @@ if (hediff is HediffWithComps withComps)
 First of all, being a comp, this solution will only work on hediffs derived from `HediffWithComps`.
 
 Second, some hediff classes specifically override the `ShouldRemove` method, which is responsible for checking if a hediff should be removed for any number of reasons. To be exact, classes like those used for missing or added parts will never specify that they should be removed, even if their comps say otherwise. The class for missing parts (`Hediff_MissingPart`) has been specifically patched by Community Framework to support `HediffComp_ShouldRemove`. However, any other hediff classes that exhibit this behavior must still be patched.
+
+# 4. Custom Worker Classes
+## 4.1. Output Workers
+**NOTE: This is an in-development feature, only available on a development build. You are welcome to download the development version of the framework and try this feature out, and are encouraged to report any bugs you find with the feature. However, it is not yet ready for production code, and should not be used in any finished project.**
+
+Output Workers are a unique feature of the Community Framework that allow for additional methods to be run on the inputs and outputs of a crafting recipe, before or after the recipe is complete.
+### 4.1.1. How to get it to work for your mod
+In your project's C# solution, you will need to start by creating a class that extends `OutputWorker`. The most basic implementation of this class is as follows:
+```cs
+using System.Collections.Generic;
+using Verse;
+using RimWorld;
+using CF;
+
+namespace MyMod
+{
+    public class MyOutputWorker : OutputWorker
+    {
+        public override IEnumerable<Thing> PostCraft(IEnumerable<Thing> products, RecipeDef recipeDef, Pawn worker, IEnumerable<Thing> ingredients, IBillGiver billGiver, Precept_ThingStyle precept = null, ThingStyleDef style = null, int? overrideGraphicIndex = null)
+        {
+            return null; // Typically, you would be returning a collection of Things to add to the recipe's output.
+        }
+
+        public override void PreCraft(RecipeDef recipeDef, Pawn worker, IEnumerable<Thing> ingredients, IBillGiver billGiver, Precept_ThingStyle precept = null, ThingStyleDef style = null, int? overrideGraphicIndex = null)
+        {
+        }
+    }
+}
+```
+
+Next, you will need to add your custom Output Worker to the affected Recipe Defs using the following `DefModExtension`:
+```xml
+<Defs>
+  <RecipeDef>
+    <!-- [...] -->
+    <modExtensions>
+      <li Class="CF.UseOutputWorkers">
+        <outputWorkers>
+          <li>MyMod.MyOutputWorker</li>
+        </outputWorkers>
+      </li>
+    </modExtensions>
+ </RecipeDef>
+</Defs>
+```
+
+You can also patch your Output Workers onto existing recipes. However, you should do so defensively, in case another mod is also adding its Output Workers to the same recipe. Like so:
+```xml
+<Patch>
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <!-- Step one: Add the extension without any workers, if it does not yet exist -->
+      <li Class="PatchOperationConditional">
+        <xpath>Defs/RecipeDef[defName="TargetRecipe"]/modExtensions/li[@Class="CF.UseOutputWorkers"]</xpath>
+        <nomatch Class="PatchOperationAddModExtension">
+          <xpath>Defs/RecipeDef[defName="TargetRecipe"]</xpath>
+          <value>
+            <li Class="CF.UseOutputWorkers">
+              <outputWorkers/>
+            </li>
+          </value>
+        </nomatch>
+      </li>
+      <!-- Step two: Add our output worker to the recipe -->
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/RecipeDef[defName="TargetRecipe"]/modExtensions/li[@Class="CF.UseOutputWorkers"]/outputWorkers</xpath>
+        <value><li>MyMod.MyOutputWorker</li></value>
+      </li>
+    </operations>
+  </Operation>
+</Patch>
+```
+
+### 4.1.2. Options
+Both the pre- and post-craft methods have a number of parameters containing information about the recipe, it ingredients, and its products. Most, but not all, of these parameters are shared between the two methods. Their purpose is as follows:
+* `IEnumerable<Thing> products` - Only available in `PostCraft`. This contains the original products of the recipe. The contents of this collection have already been initialized, meaning that things like quality, art, and style have already been taken care of.
+* `RecipeDef recipeDef` - the `RecipeDef` of the recipe that was completed.
+* `Pawn worker` - The `Pawn` that completed the bill for this recipe.
+* `IEnumerable<Thing> ingredients` - A collection of references to the `Thing`s consumed by this recipe.
+* `IBillGiver billGiver` - The `Thing` that gave the bill for this recipe. For crafting recipes, this is usually a `Building` like a workbench. For surgical recipes, this is the `Pawn` receiving the surgery.
+* `Precept_ThingStyle` precept` - The style precept of the worker. For the `PreCraft` method, this value is passed by reference, and can be modified before crafting actually takes place.
+* `ThingStyleDef style` - The style to be applied, independent of ideoligious precepts. For the `PreCraft` method, this value is passed by reference, and can be modified before crafting actually takes place.
+* `int? overrideGraphicIndex` - Index of the desired graphic override. For the `PreCraft` method, this value is passed by reference, and can be modified before crafting actually takes place.
+
+In addition to these parameters, the `PostCraft` method also allows you to return a collection of `Thing`s to add to the  recipe's output. The contents of this list will be initialized for you, which takes care of quality, art, and style where applicable, as well as minify any buildings crafted where possible/necessary.
