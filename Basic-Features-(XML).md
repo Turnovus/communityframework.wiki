@@ -228,15 +228,29 @@ Below is an exhaustive example of the `HediffComp`, with default values (unless 
 
 ## 3.4. Empty
 
-## 3.5. Create a Hediff that Adjusts the Duration or Severity of a Newly Added Hediff
+## 3.5. Create a Hediff that Adjusts the Duration or Severity of Other Hediffs
 _Author: Turnovus_
 
-`HediffComp_MultiplyOtherHediffDuration` and `HediffComp_MultiplyOtherHediffSeverity` can adjust the duration and severity of newly added `Hediff`s respectively. This can be useful for adding an implant that makes diseases shorter or adding a debuff that makes the pawn more susceptible to other debuffs.
+`HediffComp_MultiplyOtherHediffDuration` and `HediffComp_MultiplyOtherHediffSeverity` can adjust the duration and severity of newly added `Hediff`s respectively, in addition to altering the severity of other `Hediff`s that are already presen. This can be useful for adding an implant that makes diseases shorter, adding a debuff that makes the pawn more susceptible to other debuffs, or making drugs that alter the duration of afflictions.
 
 ### 3.5.1. Getting it to work for your mod
 Both `HediffComp_MultiplyOtherHediffDuration` and `HediffComp_MultiplyOtherHediffSeverity` use `HediffCompProperties_MultiplyOtherHediff` for their properties. Because of this, it is important to set the `compClass` when writing out the comp in XML.
 
 Note: Because some `Hediff`s handle duration differently, it's important to note that "duration" in this context refers to `HediffComp_Disappears.ticksToDisappear`. As such, only `Hediff`s with this comp can be affected by `HediffComp_MultiplyOtherHediffDuration`.
+
+Here is an exhuastive example of all of the fields available in `HediffCompProperties_MultiplyOtherHediff`, with default values:
+```xml
+<comps>
+    <li Class="CF.HediffCompProperties_MultiplyOtherHediff">
+        <affectedHediffs>
+            <!-- <li>SomeHediffDef</li> -->
+        </affectedHediffs>
+        <multiplier>1.0</multiplier>
+        <affectsNewHediffs>true</affectsNewHediffs>
+        <affectsExistingHediffs>false</affectsExistingHediffs>
+    </li>
+</comps>
+```
 
 Below is an example of setting up the comps:
 ```xml
@@ -261,6 +275,17 @@ Below is an example of setting up the comps:
     </affectedHediffs>
     <multiplier>2.0</multiplier>
   </li>
+  <!-- The next comp will halve the current progression of multiple diseases when the parent Hediff is initially applied -->
+  <li Class="CF.HediffCompProperties_MultiplyOtherHediff">
+    <compClass>CF.HediffComp_MultiplyOtherHediffSeverity</compClass>
+    <affectedHediffs>
+    </affectedHediffs>
+    <multiplier>0.5</multiplier>
+    <!-- If the affected pawn catches any of the listed diseases while this hediff is active, it WILL NOT affect their severity-->
+    <affectsNewHediffs>false</affectsNewHediffs>
+    <!-- If the pawn already has any of the affected diseases when this hediff is first applied, it WILL affect their severity -->
+    <affectsExistingHediffs>true</affectsExistingHediffs>
+  </li>
 </comps>
 ```
 
@@ -270,6 +295,15 @@ Options for both `HediffComp_MultiplyOtherHediffDuration` and `HediffComp_Multip
 `<affectedHediffs>` - A list of `HediffDef`s. If a sibling `Hediff` is added with one of these `Def`s, then it will have either its duration or severity multiplied by `multiplier`. Please note that if the added hediff's def is in `affectedHediffs`, but is not affected by severity or duration, then the comp will silently fail.
 
 `<multiplier>` - The value that affected `Hediff`s will have their duration or severity multiplied by
+
+`<affectsNewHediffs>` - If `true`, then the comp will affect newly-added `Hediff`s. Does not affect conditions that are already present.
+
+`<affectsExistingHediffs>` - If `true`, then the comp will affect `Hediff`s that were already present when the parent condition was applied. Does not affect other conditions that were added after the parent.
+
+### 3.5.3. Remarks
+Although it is possible to alter the severity of other `Hediff`s that are already present on the affected pawn using this comp, doing so is a little clunky and not recommended for most applications.
+
+For example: making a drug that reduces or cures `Hediff`s. You could make it so that the drug's "high" `HediffDef` contains this comp, and adjusts the severity of other conditions when added. However, it would be more reliable and would require fewer steps to simply use a custom `InjestionOutcomeDoer` that removes the conditions in response to the drug actually being injested.
 
 ## 3.6. Create a Hediff That Offsets Quality of Created Items
 _Author: Turnovus_
@@ -523,6 +557,75 @@ To get it to work, follow these steps:
 * `CF.HatcherExtension`
     1. `<hatcheeForcePlayerFaction>` determines if the hatched pawn will be born into the player's faction.
 
+## 4.7. Creating Buildings that Block Placement of Other Buildings
+_Author: Turnovus_
+
+Extensions that use `DefModExtension_CanBlockPlacement` are able to modify whether or not certain buildings can be placed on top of the `Thing` they affect. For more information on using this class, refer to the [section 2.8.1. of the C# portion of the wiki](https://github.com/ISOR3X/communityframework/wiki/Advanced-Features-(C%23)#281-make-objects-that-block-the-placement-of-certain-buildings).
+
+The Community Framework does provide some premade extensions that can be easily reused.
+
+### 4.7.1. Blocking Impassable Buildings
+
+By attaching `BlocksImpassibleBuildings` to any `ThingDef`, any `Thing` using the def will prevent impassable structures like walls and coolers from being placed in the same tile.
+
+```xml
+<modExtensions>
+    <li Class="CF.BlocksImpassibleBuildings"/>
+</modExtensions>
+```
+
+Keep in mind that this does not prevent the affected `Thing` from being placed on tiles that already have impassable structures. For that, see [section 5.3.](https://github.com/ISOR3X/communityframework/wiki/Basic-Features-(XML)#53-prevent-buildings-from-bing-built-under-impassable-structures)
+
+## 4.8. Creating Advanced Batteries
+_Author: Turnovus_
+
+Attaching `BatteryExtension` to a `ThingDef` that also uses a `CompPowerBattery` will allow you more options when creating your own batteries.
+
+Additionally, attaching `NeverRecharge` to a `ThingDef` will make it so that the battery can never recharge.
+
+### 4.8.1. Getting it to work for your mod
+
+Below is an exhaustive example of the extensions, with default values:
+
+```xml
+<modExtensions>
+    <li Class="CF.BatteryExtension">
+        <neverDischarge>false</neverDischarge>
+        <startCharged>false</startCharged>
+        <neverShortCircuit>false</neverShortCircuit>
+    </li>
+    
+    <!-- This extension has no parameters. Attaching it will automatically make it so that your
+    battery cannot recharge on its own. -->
+    <li Class="CF.NeverRecharge"/>
+</modExtensions>
+```
+
+### 4.8.2. Options
+* `neverDischarge` - If `true`, batteries with this extension will not lose 5W of energy per day, as is hardcoded in vanilla.
+* `startCharged` - If `true`, then the battery will start with a full charge when it is crafted,  built, or otherwise initially created.
+* `neverShortCircuit` - If `true`, batteries with this extension will not lose power during the short circuit event, and will not contribute to the size of the short circuit explosion.
+
+## 4.9. Customizing Electrical Buildings
+_Author: Turnovus_
+
+Attaching `PowerExtension` to a `ThingDef` that also has a `CompPower` will give you a few more customization options over how it handles electricity.
+
+### 4.9.1. Getting it to work for your mod
+
+Below is an exhaustive example with default values:
+```xml
+<modExtensions>
+    <li Class="CF.PowerExtension">
+        <shortCircuitSource>false</shortCircuitSource>
+    </li>
+</modExtensions>
+```
+
+### 4.9.2. Options
+
+* `shortCircuitSource` - If `true`, this `Thing` can be a culprit of short circuits, like vanilla power conduits.
+
 # 5. PlaceWorkers
 
 `PlaceWorker`s allow developers to place restrictions on where their buildings can or cannot be placed. All `PlaceWorker`s are added to a building's `ThingDef` like so:
@@ -562,6 +665,17 @@ _Author: cuproPanda_
 `PlaceWorker_Roofed` will check that the building is placed under any form of roof. If not, the building will not be allowed to be placed.
 
 `PlaceWorker_RoofHanger` is meant to emulate something hanging from the roof, like a chandelier. It needs to be placed under a roof. It can be placed over certain other buildings, as long as they are not too tall. A building will be considered too tall if it blocks wind, or can hold up a roof.
+
+### 5.3. Prevent Buildings From Being Built Under Impassable Structures
+_Author: Turnovus_
+
+Sometimes, you may want buildings that lie on the ground and can be placed under furniture, but not under walls (like rugs or conduits). `PlaceWorker_NotImpassable` ensures that, when the building's blueprint is initially planned, it cannot share any cells with an existing impassable structure. This includes constructed and natural walls, as well as impassable appliances like the cooler and the nutrient paste dispenser.
+
+#### Remarks
+
+Note that this only affects the building when it is being placed. After the building is placed, it is still possible to build new walls on top of it.
+
+To prevent this from happening, please refer to [section 4.7.](https://github.com/ISOR3X/communityframework/wiki/Basic-Features-(XML)#471-blocking-impassable-buildings)
 
 # 6. RecipeWorkers
 
@@ -613,3 +727,108 @@ Here are the relevant fields to consider when setting up a ranged shield belt:
     </statBases>
 </ThingDef>
 ```
+
+# 8. Output Workers
+
+`OutputWorker`s are a feature specific to the Community Framework. They are similar to `RecipeWorker`s in that they are tied to specific `RecipeDef`s. Unlike `RecipeWorker`s, an `OutputWorker` can modify the products produced by crafting recipes.
+
+Take, for example, the butchering recipe from vanilla RimWorld. The recipe checks its "ingredients" (the corpse being butchered) and uses that to add additional products (meat and leather specific to that corpse). The problem is that this system of "changing the products based on the ingredients" is hard-coded. The `OutputWorker` system seeks to change that.
+
+Information on writing your own `OutputWorker` can be found in the C# guide. A few pre-made `OutputWorker`s are provided with the framework, and are documented below.
+
+## 8.1. Apply Random Styles to Crafted Items
+_Author: Turnovus_
+
+RimWorld has a system for applying "styles" to things, which serve as cosmetic overrides. These styles can be applied randomly to certain items when they generate, or in the Ideology DLC when a pawn crafts the item and applies it based on their ideoligeon. However, there is no way in vanilla to simply tell the game to craft an item with a style.
+
+This is what `OutputWorker_RandomStyleFromList` and `OutputWorker_RandomStyleFromDef` are for.
+
+### 8.1.1. Getting it to work for your mod
+
+There are two different `OutputWorker`s for this purpose. The difference is where the list of available styles is stored.
+
+#### OutputWorker_RandomStyleFromList
+
+This `OutputWorker` contains a list of styles, which it chooses from randomly. This list is seperate from the styles that can be applied to the `Thing` randomly upon spawning (i.e. as trader stock), so it is useful if you don't want these styles appearing randomly out in the wild.
+
+```xml
+<RecipeDef>
+    <defName>MakeStyledHelmet</defName>
+    <!-- ... -->
+    <modExtensions>
+        <li Class="CF.OutputWorker_RandomStyleFromList">
+            <!-- If this value is true, then the pawn's own style preferences (from their ideology) will override
+            the random style selection.
+            Default value is false. -->
+            <ideoPreceptOverrides>false</ideoPreceptOverrides>
+            
+            <!-- Gives a 50% chance of not using any style.
+            Default value is 0. -->
+            <noStyleChance>0.5</noStyleChance>
+            
+            <randomStyles>
+                <li>
+                    <styleDef>SomeStyleDef</styleDef>
+                </li>
+                <li>
+                    <styleDef>SomeOtherStyleDef</styleDef>
+                    <chance>2.5</chance>
+                </li>
+            </randomStyles>
+        </li>
+    </modExtensions>
+</RecipeDef
+```
+
+#### OutputWorker_RandomStyleFromDef
+
+Some `ThingDef`s, like the samurai helmet from the Royalty DLC, have styles attached to them directly. These styles can appear on instances of the `ThingDef` that appear in the wild, like as quest rewards or trader stock, but they can not be crafted. `OutputWorker_RandomStyleFromDef` seeks to fix this issue.
+
+First of all, unlike the previous example, `OutputWorker_RandomStyleFromDef` does not have its own list of styles, it gets that from the `ThingDef` being crafted. Here is a snippet from Royalty's prestige marine helmet, which can occasionally appear as a "samurai helmet".
+```xml
+<ThingDef ParentName="ApparelArmorHelmetPowerBase">
+    <defName>Apparel_ArmorMarineHelmetPrestige</defName>
+    <label>prestige marine helmet</label>
+    <!-- ... -->
+    <randomStyle>
+        <li>
+            <styleDef>PrestigeMarineHelmet_Samurai</styleDef>
+        </li>
+    </randomStyle>
+</ThingDef>
+```
+
+If we wanted to make the samurai helmet craftable, we would just need to attach `OutputWorker_RandomStyleFromDef` to any recipe that produces `Apparel_ArmorMarineHelmetPrestige`. For example:
+```xml
+<RecipeDef>
+    <defName>Make_SamuraiHelmet</defName>
+    <label>make samurai helmet</label>
+    
+    <!-- ... -->
+    
+    <!-- The recipe's product matters, since this is where it gets the style options from! -->
+    <products>
+        <Apparel_ArmorMarineHelmetPrestige>1</Apparel_ArmorMarineHelmetPrestige>
+    </products>
+    
+    <modExtensions>
+        <li Class="CF.UseOutputWorkers">
+            <outputWorkers>
+                <li Class="CF.OutputWorker_RandomStyleFromDef">
+                    <!-- Recipe will always produce a style from the prestige marine helmet.
+                    Note that if another style is patched into the helmet's ThingDef, then that style may
+                    also be chosen. -->
+                    <noStyleChance>0</noStyleChance>
+                    <!-- If the crafter's ideo has a style override for the prestige marine helmet, ignore it -->
+                    <ideoPreceptOverrides>false</ideoPreceptOverrides>
+                </li>
+            </outputWorkers>
+        </li>
+    </modExtensions>
+</RecipeDef>
+```
+
+### 8.1.2. Options
+
+* `ideoPreceptOverrides` - If `true`, then any ideological styles that the crafter has will override the randomly-assigned style, assuming that any such style exists for the crafted product. Default value: `false`.
+* `noStyleChance` - A percent chance that the crafted product will have its default appearence, instead of being given one randomly. Default value: `0`.
