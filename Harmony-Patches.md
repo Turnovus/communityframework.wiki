@@ -5,11 +5,34 @@ Target Class: `Pawn_HealthTracker`
 ### `AddHediff`
 * Prefix - Checks for health conditions already applied to the pawn, finds any with a comp that extends `IHediffComp_OnHediffAdded`, then calls their `OnHediffAdded` method.
 
+# BatteryChargePatch.cs
+
+Patch Key: `ApplyBatteryPatches`
+Target Class: `CompPowerBattery`
+
+## Patched Methods
+
+### `AmountCanAccept`
+
+* Postfix - Checks the battery's `ThingDef` for any extension that derives `AmountCanAccept`, then adjusts the return value of the method accordingly.
+
+### `CompTick`
+
+* Transpiler - Injects a condition into `CompPowerBattery.CompTick` that checks if the parent's `Verse.ThingDef` contains a `BatteryExtension`, then checks if `BatteryExtension.neverDischarge` is `true`. If the battery has been configured never to discharge, then it will skip over the instructions for self-discharge.
+
+### `CompInspectStringExtra`
+
+* Transpiler - Injects a condition into `CompPowerBattery.CompInspectStringExtra` that checks if the parent's `ThingDef` contains a `BatteryExtension`, then checks if `BatteryExtension.neverDischarge` is `true`. If the battery has been configured never to discharge, then it will skip over the instructions to include the string "Self-discharging: 5W".
+
 # Capacity.cs
+
 Patch Key: `ApplyCapactiyPatch`
 Target Class: `MassUtility`
-## PatchedMethods
+
+## Patched Methods
+
 ### `Capacity`
+
 * Postfix - Checks pawns for the `CF_CaravanCapacity` stat, gets the total of that stat across the caravan, then adds it to the caravan's mass capacity with a detailed report. This patch used to add the pawn's carrying capacity to the maximum mass, but the former method was created as a less-invasive solution.
 
 # CompAffectedByFacilities.cs
@@ -79,9 +102,51 @@ Target Class: `Plant`
 ### `GrowthRateFactor_Fertility`
 * Postfix - Inverts the effect of fertility on the plant if it has the extension `UseNegativeFertility`
 
+# OutputWorkerPatch.cs
+
+Patch Key: `ApplyOutputWorkerPatch`
+Target Class: `GenRecipe`
+
+## Patched Methods
+
+### `MakeRecipeProducts`
+
+* Prefix - Checks the `RecipeDef` for any `OutputWorker`, then runs `OutputWorker.PreCraft` for that recipe.
+* Postfix - Checks the `RecipeDef` for any `OutputWorker`, then runs `OutputWorker.PostCraft` for that recipe. Also finalizes and adds any additional recipe products from the `OutputWorker`.
+
 # ShouldHaveNeed.cs
+
 Patch Key: `ApplyShouldHaveNeedPatch`
 Target Class: `Pawn_NeedsTracker`
+
 ## Patched Methods
+
 ### `ShouldHaveNeed`
+
 * Postfix - Forces the method to return false if the need is disabled for the pawn by the `IgnoreNeed` extension.
+
+# Thing_PostMakePatches.cs
+
+Patch Key: `PostMakePatch`
+Target Class: `Thing`
+
+## Patched Methods
+
+### `PostMake`
+
+* Postfix - Checks the `ThingDef` of the `Thing` just made, runs `IExtensionPostMake.PostMake` if it exists.
+
+### `PostPostMake`
+
+* Postfix - Checks the `ThingDef` of the `Thing` just made, runs `IExtensionPostMake.PostPostMake` if it exists.
+
+# VerifyCanPlaceBlueprintOverPatch.cs
+
+Patch Key: `ApplyCanPlaceBlueprintOverPatch`
+Target Class: `GenConstruct`
+
+## Patched Methods
+
+### `CanPlaceBlueprintOver`
+
+* Postfix - After all of the vanilla checks have passed successfully, this postfix checks that any additional conditions added by the framework have also been met.
