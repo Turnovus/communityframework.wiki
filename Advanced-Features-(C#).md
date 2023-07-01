@@ -25,12 +25,22 @@
     * `BuildableDef buildableDef` - The definition that is being checked for.
     * `Rot4 rot` - The rotation that existing buildings would need to be considered conflicting.
     * `Map map` - The map to check for conflicting buildings.
+* `BuildableDef GetFullyConstructedDefOf` - If the given `BuildableDef` defines an incomplete building (a blueprint or building frame), then this method will give the `BuildableDef` of the finished building. If the building is already fully constructed, then the method will return the same reference as the `building` parameter.
+    * `BuildableDef building` - The `BuildableDef` to be evaluated.
+    * `out EBuildableDefStage stage` - The construction stage that this `BuildableDef` defines.
+
+### 1.2.3. Enums
+
+* `EBuildableDefStage` - An enumerator that contains all of the stages of building construction, including finished and unfinished stages.
+    * `Blueprint` - The building has been planned out by the player, but construction has not yet begun, and no resources have been delivered.
+    * `Frame` - Colonists have begun working on this building. This represents any time between the first resource being delivered, and all of the required work being completed.
+    * `Building` - The building is fully completed. It requires no additional resources or work, and is behaving exactly as is defined in its `ThingDef`.
 
 ## 1.2. Community Health Utility
 `CommunityHealthUtility` contains methods for reading and changing the health state of pawns.
 
 ### 1.2.3. Enums
-* `InjuryRegenListMode` - Used by certain methods in `CommunityHealthUtility` to decide whether injuries should be automatically blacklisted, whitelisted, or ignored when creating a list of  health conditions. This is important, since we don't know all of the injuries that could possible exist at runtime.
+* `InjuryRegenListMode` - Used by certain methods in `CommunityHealthUtility` to decide whether injuries should be automatically blacklisted, whitelisted, or ignored when creating a list of  health conditions. This is important, since we don't know all of the injuries that could possibly exist at runtime.
     * `None` - Injuries are treated normally, and will be checked against a black/whitelist just like any other condition.
     * `Blacklist` - Injuries should never be accepted, unless explicitly whitelisted.
     * `Whitelist` - Injuries should always be accepted, unless explicitly blacklisted.
@@ -116,6 +126,56 @@ class MyHediffComp : HediffComp_OnHediffAdded
 #### 2.7.1.2. Notes
 The `hediff` parameter is passed as a reference, meaning you will need to use the `ref` keyword when overriding the method. This also means you can modify the `Hediff` that was just added; for example, you could create a `Hediff` that offsets the severity of other `Hediff`s. See [Basic Features, section 3.5.](https://github.com/ISOR3X/communityframework/wiki/Basic-Features-(XML)#35-create-a-hediff-that-adjusts-the-duration-or-severity-of-a-newly-added-hediff) for an example.
 
+## 2.8. DefModExtensions
+
+### 2.8.1. Make objects that block the placement of certain buildings
+_Author: Turnovus_
+
+`DefModExtension_CanBlockPlacement` is a base class for a `DefModExtension`. Whenever the player is placing a blueprint, the game will go through each `Thing` that the blueprint is being placed over, will check if the `Thing` is using any `DefModExtension_CanBlockPlacement`, then will prevent the player from placing the blueprint if `DefModExtension_CanBlockPlacement.BlocksPlacementOf` returns `true`.
+
+It is important to note that this only affects the placement of new blueprints. The building that uses `BlocksPlacementOf` should also have some form of `PlaceWorker` that prevents it from being placed in an invalid position initially.
+
+#### 2.8.1.1. Getting it to work for your mod
+
+In order to to block a given building, override `DefModExtension_CanBlockPlacement.BlocksPlacementOf` to return false when passed that building. Here is an example from the Framework: This method will block buildings that are marked as impassable.
+```cs
+public override bool BlocksPlacementOf(BuildableDef otherThing, CommunityBuildingUtility.EBuildableDefStage _)
+{
+    return otherThing.passability == Traversability.Impassable;
+}
+```
+
+### 2.8.2. Run custom methods after a thing is created
+_Author: Turnovus_
+
+`IExtensionPostMake` is an interface meant to be extended by `DefModExtension`s. Whenever a `Thing` is created, the Framework will check its `ThingDef` for any `DefModExtension` that implements `IExtensionPostMake`, and will run its methods at the intended points in time.
+
+#### 2.8.2.1. Getting it to work for your mod
+
+Here is an abridged example from the Framework. This extension makes it so that if any battery with the extension is created, then it will start fully charged:
+```cs
+public class BatteryExtension : DefModExtension, IExtensionPostMake
+{
+    public bool startCharged = false;
+    
+    // Since this is an interface, it is required to implement all methods, even if you do not use them.
+    public void PostMake(Thing thing) { }
+    
+    // PostPostMake comes after PostMake.
+    public void PostPostMake(Thing thing)
+    {
+        if (!startCharged)
+            return;
+
+        CompPowerBattery battery = thing.TryGetComp<CompPowerBattery>();
+        if (battery == null)
+            return;
+
+        battery.SetStoredEnergyPct(1f);
+    }
+}
+```
+
 # 3. Comps
 
 ## 3.2. HediffComps
@@ -126,6 +186,7 @@ _Author: Turnovus_
 Generally, having hediffs that cure other hediffs can be a bit of a mixed bag. You can't call the `RemoveHediff` function on a Pawn that is having its hediffs checked, because that would result in an error caused by a collection being modified while it is being enumerated. In many cases, it would be possible to simply set the severity of the cured hediff to 0. However, not all hediffs are created equally, and some of them do not factor in severity when determining if they should be removed when it is safe to do so. This is where `HediffComp_ShouldRemove` comes in.
 
 #### 3.2.1.1. How to get it to work for your mod
+
 Simply add a new instance of `HediffComp_ShouldRemove` to the hediff's comp list. Like so:
 ```cs
 if (hediff is HediffWithComps withComps)
@@ -135,16 +196,18 @@ if (hediff is HediffWithComps withComps)
 ```
 
 #### 3.2.1.2. Limitations
+
 First of all, being a comp, this solution will only work on hediffs derived from `HediffWithComps`.
 
 Second, some hediff classes specifically override the `ShouldRemove` method, which is responsible for checking if a hediff should be removed for any number of reasons. To be exact, classes like those used for missing or added parts will never specify that they should be removed, even if their comps say otherwise. The class for missing parts (`Hediff_MissingPart`) has been specifically patched by Community Framework to support `HediffComp_ShouldRemove`. However, any other hediff classes that exhibit this behavior must still be patched.
 
 # 4. Custom Worker Classes
 ## 4.1. Output Workers
-**NOTE: This is an in-development feature, only available on a development build. You are welcome to download the development version of the framework and try this feature out, and are encouraged to report any bugs you find with the feature. However, it is not yet ready for production code, and should not be used in any finished project.**
 
 Output Workers are a unique feature of the Community Framework that allow for additional methods to be run on the inputs and outputs of a crafting recipe, before or after the recipe is complete.
+
 ### 4.1.1. How to get it to work for your mod
+
 In your project's C# solution, you will need to start by creating a class that extends `OutputWorker`. The most basic implementation of this class is as follows:
 ```cs
 using System.Collections.Generic;
@@ -218,7 +281,7 @@ Both the pre- and post-craft methods have a number of parameters containing info
 * `Pawn worker` - The `Pawn` that completed the bill for this recipe.
 * `IEnumerable<Thing> ingredients` - A collection of references to the `Thing`s consumed by this recipe.
 * `IBillGiver billGiver` - The `Thing` that gave the bill for this recipe. For crafting recipes, this is usually a `Building` like a workbench. For surgical recipes, this is the `Pawn` receiving the surgery.
-* `Precept_ThingStyle` precept` - The style precept of the worker. For the `PreCraft` method, this value is passed by reference, and can be modified before crafting actually takes place.
+* `Precept_ThingStyle precept` - The style precept of the worker. For the `PreCraft` method, this value is passed by reference, and can be modified before crafting actually takes place.
 * `ThingStyleDef style` - The style to be applied, independent of ideoligious precepts. For the `PreCraft` method, this value is passed by reference, and can be modified before crafting actually takes place.
 * `int? overrideGraphicIndex` - Index of the desired graphic override. For the `PreCraft` method, this value is passed by reference, and can be modified before crafting actually takes place.
 
