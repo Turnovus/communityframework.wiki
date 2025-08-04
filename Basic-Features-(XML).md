@@ -626,6 +626,63 @@ Below is an exhaustive example with default values:
 
 * `shortCircuitSource` - If `true`, this `Thing` can be a culprit of short circuits, like vanilla power conduits.
 
+## 4.10. Hediff-Based Immunity from HediffGivers
+_Author: Turnovus_
+
+In vanilla RimWorld, some health conditions like penoxycyline use a tag called `makeImmuneTo` in their stages in order to prevent other `Hediff`s being added to the affected pawn:
+```xml
+<HediffDef>
+    <defName>PenoxycylineHigh</defName>
+    <!-- ... -->
+    <stages>
+        <li>
+            <makeImmuneTo>
+                <li>Malaria</li>
+                <li>SleepingSickness</li>
+                <li>Plague</li>
+            </makeImmuneTo>
+        </li>
+    </stages>
+</HediffDef>
+```
+
+However, this only applies to random infections caused by the "Disease" event. It does NOT provide immunity to health conditions caused by `HeddifGiver`s, such as age-related conditions.
+
+`HediffExtension` does grant this ability.
+
+### 4.10.1. Getting it to work for your mod
+You will need to define the list `HediffExtension.hediffGiversCannotGiveByStage`. Each list item should itself contain a list of `HediffDef`s you wish to prevent, like so:
+```xml
+<HediffDef>
+    <!-- ... -->
+
+    <!-- You must define at least one stage for the extension to work properly, even if it is empty. -->
+    <stages>
+        <li/>
+    </stages>
+
+    <modExtensions>
+        <li Class="CF.HediffExtension">
+            <hediffGiversCannotGiveByStage>
+                <li>
+                    <li>Alzheimers</li>
+                    <li>Dementia</li>
+                </li>
+            </hediffGiversCannotGiveByStage>
+        </li>
+    </modExtensions>
+</HediffDef>
+```
+
+Remember that you  must write a list of lists for the extension to function properly, you cannot list `HediffDef`s directly in the `hediffGiversCannotGiveByStage` tag.
+
+There must be one `li` in `hediffGiversCannotGiveByStage` for each stage defined in `stages`, as the two correspond to each other. If `hediffGiversCannotGiveByStage` is defined but does not match the length of `stages`, then you will encounter errors.
+
+### 4.10.2. Remarks
+A list of blocked health conditions will shown to the player in the `Hediff`'s health tab tooltip, as well as in the stat display pane. However, this only applies if you define only one list of blocked `Hediff`s. If your `HediffDef` has more than one stage, then this info will be hidden.
+
+This is not a bug, and is based on vanilla behavior, as `makeImmuneTo` behaves the same way.
+
 # 5. PlaceWorkers
 
 `PlaceWorker`s allow developers to place restrictions on where their buildings can or cannot be placed. All `PlaceWorker`s are added to a building's `ThingDef` like so:
