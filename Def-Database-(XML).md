@@ -23,7 +23,18 @@ These stats adjust general values that aren't niche enough to fit into the other
 
 [//]: <> (1.2.2. Pawn Combat Stats)
 [//]: <> (1.2.3. Pawn Social Stats)
-[//]: <> (7.2.4. Pawn Ability Stats)
+[//]: <> (1.2.4. Pawn Ability Stats)
+### 1.2.5. Pawn Mood Stats
+
+These stats adjust values that affect or are affected by mood.
+
+*`CF_RandomBreakFrequency` - How frequently someone will suffer a mental break while their mood is below their mental break threshold. This does not affect mental breaks from other sources.
+    * Note: Setting this stat to 0 will disable mood-based breaks entirely. However, this fact is currently not reflected by any other game systems, which means that pawns with low mood will still be flagged as a "break risk."
+    * Added in v1.7.1
+
+*`CF_RandomInspirationFrequency`- How frequently someone will experience an inspiration due to high mood.
+    * Added in v1.7.1
+
 [//]: <> (1.3. Work Stats)
 [//]: <> (1.3.1. General Work Stats)
 [//]: <> (1.3.2. Medical Work Stats)
